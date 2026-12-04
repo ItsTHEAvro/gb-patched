@@ -70,3 +70,5 @@ HSP = "service/devices/huawei/HuaweiSupportProvider.java"
 patch(HSP, "TruSleep 14-day lookback", literal(
     "downloadTruSleepData(start, end)",
     "downloadTruSleepData(Math.min(start, end - 14 * 86400), end)"))
+
+sys.exit(0 if ok else 1)
