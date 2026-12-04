@@ -65,4 +65,8 @@ patch(MGR, "safe timeout", literal(
     "timeout = () -> {",
     "timeout = () -> {\n            if (this.currentFileRequest == null) return;"))
 
-sys.exit(0 if ok else 1)
+# 6. Always ask the watch for 14 days of TruSleep history
+HSP = "service/devices/huawei/HuaweiSupportProvider.java"
+patch(HSP, "TruSleep 14-day lookback", literal(
+    "downloadTruSleepData(start, end)",
+    "downloadTruSleepData(Math.min(start, end - 14 * 86400), end)"))
