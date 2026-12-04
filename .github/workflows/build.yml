@@ -1,0 +1,35 @@
+name: Build patched Gadgetbridge
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get current Gadgetbridge source from Codeberg
+        run: git clone --depth 1 --recurse-submodules --shallow-submodules https://codeberg.org/Freeyourgadget/Gadgetbridge.git gb
+
+      - name: Apply patches
+        run: python3 patch.py gb
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        working-directory: gb
+        run: ./gradlew assembleMainlineDebug --stacktrace
+
+      - name: Show available build tasks (only if build failed)
+        if: failure()
+        working-directory: gb
+        run: ./gradlew :app:tasks --all | grep -i assemble || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gadgetbridge-patched
+          path: gb/app/build/outputs/apk/**/*.apk
