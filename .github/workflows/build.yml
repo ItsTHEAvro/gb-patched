@@ -20,6 +20,12 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Keep the same signing key between builds
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: gb-debug-keystore
+
       - name: Build
         working-directory: gb
         run: ./gradlew assembleMainlineDebug --stacktrace
